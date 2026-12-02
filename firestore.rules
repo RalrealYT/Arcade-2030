@@ -1,0 +1,274 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Helpers ---
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'password'
+      );
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // --- Validation Blueprints ---
+    function isValidUserProfile(data) {
+      return data.keys().hasAll([
+          'uid', 'username', 'usernameLower', 'authProvider', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'uid', 'username', 'usernameLower', 'authProvider', 'createdAt', 'updatedAt'
+        ])
+        && data.uid is string
+        && data.uid.size() > 0
+        && data.uid.size() <= 128
+        && data.uid == request.auth.uid
+        && data.username is string
+        && data.username.size() >= 2
+        && data.username.size() <= 32
+        && data.usernameLower is string
+        && data.usernameLower.size() >= 2
+        && data.usernameLower.size() <= 32
+        && data.authProvider is string
+        && data.authProvider.size() <= 16
+        && data.authProvider in ['password', 'google']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidEcoTank(tank) {
+      return tank is map
+        && tank.keys().hasAll(['paper', 'carton', 'bottle', 'can', 'leaf', 'twig', 'glass', 'chip'])
+        && tank.keys().hasOnly(['paper', 'carton', 'bottle', 'can', 'leaf', 'twig', 'glass', 'chip'])
+        && tank.paper is int && tank.paper >= 0 && tank.paper <= 1000000
+        && tank.carton is int && tank.carton >= 0 && tank.carton <= 1000000
+        && tank.bottle is int && tank.bottle >= 0 && tank.bottle <= 1000000
+        && tank.can is int && tank.can >= 0 && tank.can <= 1000000
+        && tank.leaf is int && tank.leaf >= 0 && tank.leaf <= 1000000
+        && tank.twig is int && tank.twig >= 0 && tank.twig <= 1000000
+        && tank.glass is int && tank.glass >= 0 && tank.glass <= 1000000
+        && tank.chip is int && tank.chip >= 0 && tank.chip <= 1000000;
+    }
+
+    function isValidEcoStats(stats) {
+      return stats is map
+        && stats.keys().hasAll([
+          'seconds', 'suctioned', 'recycled', 'earned', 'runEarned', 'deliveries', 'maps', 'vacuums'
+        ])
+        && stats.keys().hasOnly([
+          'seconds', 'suctioned', 'recycled', 'earned', 'runEarned', 'deliveries', 'maps', 'vacuums'
+        ])
+        && stats.seconds is number && stats.seconds >= 0 && stats.seconds <= 9007199254740991
+        && stats.suctioned is number && stats.suctioned >= 0 && stats.suctioned <= 9007199254740991
+        && stats.recycled is number && stats.recycled >= 0 && stats.recycled <= 9007199254740991
+        && stats.earned is number && stats.earned >= 0 && stats.earned <= 9007199254740991
+        && stats.runEarned is number && stats.runEarned >= 0 && stats.runEarned <= 9007199254740991
+        && stats.deliveries is number && stats.deliveries >= 0 && stats.deliveries <= 9007199254740991
+        && stats.maps is number && stats.maps >= 0 && stats.maps <= 9007199254740991
+        && stats.vacuums is number && stats.vacuums >= 1 && stats.vacuums <= 9007199254740991;
+    }
+
+    function isValidEcoRegionFields(rf) {
+      return rf is map
+        && rf.keys().hasAll(['r0', 'r1', 'r2', 'r3'])
+        && rf.keys().hasOnly(['r0', 'r1', 'r2', 'r3'])
+        && rf.r0 is list && rf.r0.size() <= 125 && (rf.r0.size() == 0 || rf.r0[0] is map)
+        && rf.r1 is list && rf.r1.size() <= 125 && (rf.r1.size() == 0 || rf.r1[0] is map)
+        && rf.r2 is list && rf.r2.size() <= 125 && (rf.r2.size() == 0 || rf.r2[0] is map)
+        && rf.r3 is list && rf.r3.size() <= 125 && (rf.r3.size() == 0 || rf.r3[0] is map);
+    }
+
+    function isValidEcoBlowerSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'version', 'started', 'ec', 'pi', 'unlocked', 'region',
+          'counts', 'levels', 'types', 'ach', 'education', 'owned', 'equipped',
+          'tank', 'pending', 'clean', 'fieldsSeeded', 'regionFields', 'rebirth',
+          'gems', 'permanent', 'stats', 'lang', 'sound', 'music', 'fx',
+          'zoom', 'volume', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'version', 'started', 'ec', 'pi', 'unlocked', 'region',
+          'counts', 'levels', 'types', 'ach', 'education', 'owned', 'equipped',
+          'tank', 'pending', 'clean', 'fieldsSeeded', 'regionFields', 'rebirth',
+          'gems', 'permanent', 'stats', 'lang', 'sound', 'music', 'fx',
+          'zoom', 'volume', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.version == 3
+        && data.started is bool
+        && data.ec is number && data.ec >= 0 && data.ec <= 9007199254740991
+        && data.pi is number && data.pi >= 0 && data.pi <= 9007199254740991
+        && data.unlocked is int && data.unlocked >= 0 && data.unlocked <= 3
+        && data.region is int && data.region >= 0 && data.region <= 3
+        && data.counts is list && data.counts.size() == 4 && data.counts[0] is number
+        && data.levels is list && data.levels.size() == 8 && data.levels[0] is number
+        && data.types is list && data.types.size() == 5 && data.types[0] is number
+        && data.ach is list && data.ach.size() == 9 && data.ach[0] is number
+        && data.education is list && data.education.size() == 4 && data.education[0] is number
+        && data.owned is list && data.owned.size() == 8 && data.owned[0] is number
+        && data.equipped is int && data.equipped >= 0 && data.equipped <= 7
+        && isValidEcoTank(data.tank)
+        && data.pending is list && data.pending.size() == 4 && data.pending[0] is map
+        && data.pending[0].keys().hasOnly(['paper', 'carton', 'bottle', 'can', 'leaf', 'twig', 'glass', 'chip'])
+        && data.clean is list && data.clean.size() == 16 && data.clean[0] is number
+        && data.fieldsSeeded is list && data.fieldsSeeded.size() == 4 && data.fieldsSeeded[0] is bool
+        && isValidEcoRegionFields(data.regionFields)
+        && data.rebirth is int && data.rebirth >= 0 && data.rebirth <= 50
+        && data.gems is int && data.gems >= 0 && data.gems <= 10000
+        && data.permanent is list && data.permanent.size() == 4 && data.permanent[0] is number
+        && isValidEcoStats(data.stats)
+        && data.lang is int && (data.lang == 0 || data.lang == 1)
+        && data.sound is bool
+        && data.music is bool
+        && data.fx is bool
+        && data.zoom is number && data.zoom >= 0.5 && data.zoom <= 2.0
+        && data.volume is number && data.volume >= 0 && data.volume <= 1.0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBloquesSave(data) {
+      return data.keys().hasAll([
+          'ownerId', 'bestScore', 'gamesPlayed', 'totalLinesCleared',
+          'hasActiveSession', 'phase', 'score', 'lines', 'level',
+          'next', 'bag', 'fieldCells', 'pieceCells', 'pieceWidth',
+          'pieceHeight', 'pieceColor', 'pieceX', 'pieceY',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'bestScore', 'gamesPlayed', 'totalLinesCleared',
+          'hasActiveSession', 'phase', 'score', 'lines', 'level',
+          'next', 'bag', 'fieldCells', 'pieceCells', 'pieceWidth',
+          'pieceHeight', 'pieceColor', 'pieceX', 'pieceY',
+          'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && data.ownerId.size() > 0
+        && data.ownerId.size() <= 128
+        && data.ownerId == request.auth.uid
+        && data.bestScore is int && data.bestScore >= 0 && data.bestScore <= 999999999
+        && data.gamesPlayed is int && data.gamesPlayed >= 0 && data.gamesPlayed <= 1000000
+        && data.totalLinesCleared is int && data.totalLinesCleared >= 0 && data.totalLinesCleared <= 10000000
+        && data.hasActiveSession is bool
+        && data.phase is string && data.phase.size() <= 16 && data.phase in ['ready', 'playing', 'paused', 'over']
+        && data.score is int && data.score >= 0 && data.score <= 999999999
+        && data.lines is int && data.lines >= 0 && data.lines <= 1000000
+        && data.level is int && data.level >= 1 && data.level <= 1000
+        && data.next is int && data.next >= 0 && data.next <= 6
+        && data.bag is list && data.bag.size() <= 7 && (data.bag.size() == 0 || data.bag[0] is int)
+        && data.fieldCells is list && data.fieldCells.size() == 200 && data.fieldCells[0] is int
+        && data.pieceCells is list && data.pieceCells.size() > 0 && data.pieceCells.size() <= 16 && data.pieceCells[0] is int
+        && data.pieceWidth is int && data.pieceWidth >= 1 && data.pieceWidth <= 4
+        && data.pieceHeight is int && data.pieceHeight >= 1 && data.pieceHeight <= 4
+        && data.pieceColor is int && data.pieceColor >= 1 && data.pieceColor <= 7
+        && data.pieceX is int && data.pieceX >= -4 && data.pieceX <= 10
+        && data.pieceY is int && data.pieceY >= -4 && data.pieceY <= 20
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+    match /users/{userId} {
+      allow get: if isValidId(userId) && isOwner(userId);
+      allow list: if false;
+      allow create: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == userId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidId(userId)
+        && isOwner(userId)
+        && isValidUserProfile(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'username', 'usernameLower', 'authProvider', 'updatedAt'
+        ]);
+      allow delete: if false;
+
+      match /ecoBlower/{saveId} {
+        allow get: if isValidId(userId) && isValidId(saveId) && saveId == 'current' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isOwner(userId)
+          && isValidEcoBlowerSave(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isOwner(userId)
+          && isValidEcoBlowerSave(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'version', 'started', 'ec', 'pi', 'unlocked', 'region',
+            'counts', 'levels', 'types', 'ach', 'education', 'owned', 'equipped',
+            'tank', 'pending', 'clean', 'fieldsSeeded', 'regionFields', 'rebirth',
+            'gems', 'permanent', 'stats', 'lang', 'sound', 'music', 'fx',
+            'zoom', 'volume', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(saveId) && saveId == 'current' && isOwner(userId);
+      }
+
+      match /bloques/{saveId} {
+        allow get: if isValidId(userId) && isValidId(saveId) && saveId == 'current' && isOwner(userId);
+        allow list: if false;
+        allow create: if isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isOwner(userId)
+          && isValidBloquesSave(incoming())
+          && incoming().ownerId == userId
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId));
+        allow update: if isValidId(userId)
+          && isValidId(saveId)
+          && saveId == 'current'
+          && isOwner(userId)
+          && isValidBloquesSave(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'bestScore', 'gamesPlayed', 'totalLinesCleared',
+            'hasActiveSession', 'phase', 'score', 'lines', 'level',
+            'next', 'bag', 'fieldCells', 'pieceCells', 'pieceWidth',
+            'pieceHeight', 'pieceColor', 'pieceX', 'pieceY', 'updatedAt'
+          ]);
+        allow delete: if isValidId(userId) && isValidId(saveId) && saveId == 'current' && isOwner(userId);
+      }
+    }
+  }
+}

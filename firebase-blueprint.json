@@ -1,0 +1,351 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Arcade 2030 player account profile linked to Firebase Authentication.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Immutable Firebase Auth UID of the account owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "username": {
+          "type": "string",
+          "description": "Player access username shown in the Arcade 2030 menu.",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "usernameLower": {
+          "type": "string",
+          "description": "Lowercase normalized username handle.",
+          "minLength": 2,
+          "maxLength": 32
+        },
+        "authProvider": {
+          "type": "string",
+          "description": "Authentication provider used by the player.",
+          "enum": ["password", "google"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the player profile was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the latest profile update."
+        }
+      },
+      "required": ["uid", "username", "usernameLower", "authProvider", "createdAt", "updatedAt"]
+    },
+    "EcoBlowerSave": {
+      "title": "EcoBlowerSave",
+      "description": "Cloud auto-save state for Eco Blower 2030 stored natively with Firestore maps and lists.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable UID of the player who owns this save.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "version": {
+          "type": "integer",
+          "description": "Eco Blower state schema version (3)."
+        },
+        "started": {
+          "type": "boolean",
+          "description": "Whether the player has started Eco Blower."
+        },
+        "ec": {
+          "type": "number",
+          "description": "Current EcoCredits balance."
+        },
+        "pi": {
+          "type": "number",
+          "description": "Current impact points balance."
+        },
+        "unlocked": {
+          "type": "integer",
+          "description": "Highest unlocked park region index (0-3)."
+        },
+        "region": {
+          "type": "integer",
+          "description": "Currently selected region index (0-3)."
+        },
+        "counts": {
+          "type": "array",
+          "description": "Recycled item count per region (length 4)."
+        },
+        "levels": {
+          "type": "array",
+          "description": "Upgrade levels array (length 8)."
+        },
+        "types": {
+          "type": "array",
+          "description": "Recycled counts by bin type (length 5)."
+        },
+        "ach": {
+          "type": "array",
+          "description": "Achievement unlock flags (length 9)."
+        },
+        "education": {
+          "type": "array",
+          "description": "Region campaign completion flags (length 4)."
+        },
+        "owned": {
+          "type": "array",
+          "description": "Owned vacuum tool flags (length 8)."
+        },
+        "equipped": {
+          "type": "integer",
+          "description": "Currently equipped tool index (0-7)."
+        },
+        "tank": {
+          "type": "object",
+          "description": "Current tank inventory counts keyed by debris kind."
+        },
+        "pending": {
+          "type": "array",
+          "description": "Pending zone treatment queues across 4 zones (length 4)."
+        },
+        "clean": {
+          "type": "array",
+          "description": "Flattened 4x4 zone cleanliness progress array (length 16)."
+        },
+        "fieldsSeeded": {
+          "type": "array",
+          "description": "Boolean flags indicating whether each of the 4 region fields is populated (length 4)."
+        },
+        "regionFields": {
+          "type": "object",
+          "description": "Map of r0..r3 debris item arrays (each up to 125 items)."
+        },
+        "rebirth": {
+          "type": "integer",
+          "description": "Prestige / rebirth count (0-50)."
+        },
+        "gems": {
+          "type": "integer",
+          "description": "Eco-gems prestige currency (0-10000)."
+        },
+        "permanent": {
+          "type": "array",
+          "description": "Permanent prestige upgrade levels (length 4)."
+        },
+        "stats": {
+          "type": "object",
+          "description": "Cumulative player statistics map."
+        },
+        "lang": {
+          "type": "integer",
+          "description": "In-game language index (0 or 1)."
+        },
+        "sound": {
+          "type": "boolean",
+          "description": "Sound effects toggle."
+        },
+        "music": {
+          "type": "boolean",
+          "description": "Background music toggle."
+        },
+        "fx": {
+          "type": "boolean",
+          "description": "Visual particles toggle."
+        },
+        "zoom": {
+          "type": "number",
+          "description": "Camera zoom level."
+        },
+        "volume": {
+          "type": "number",
+          "description": "Audio volume level (0-1)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial save creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest auto-save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "version",
+        "started",
+        "ec",
+        "pi",
+        "unlocked",
+        "region",
+        "counts",
+        "levels",
+        "types",
+        "ach",
+        "education",
+        "owned",
+        "equipped",
+        "tank",
+        "pending",
+        "clean",
+        "fieldsSeeded",
+        "regionFields",
+        "rebirth",
+        "gems",
+        "permanent",
+        "stats",
+        "lang",
+        "sound",
+        "music",
+        "fx",
+        "zoom",
+        "volume",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BloquesSave": {
+      "title": "BloquesSave",
+      "description": "Cloud auto-save state and high score record for Bloques 2030.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Immutable UID of the player who owns this save.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bestScore": {
+          "type": "integer",
+          "description": "Highest Bloques 2030 score achieved by the player."
+        },
+        "gamesPlayed": {
+          "type": "integer",
+          "description": "Total completed Bloques 2030 sessions."
+        },
+        "totalLinesCleared": {
+          "type": "integer",
+          "description": "Cumulative lines cleared across sessions."
+        },
+        "hasActiveSession": {
+          "type": "boolean",
+          "description": "Whether an in-progress board state is stored for resumption."
+        },
+        "phase": {
+          "type": "string",
+          "description": "Current saved game phase.",
+          "enum": ["ready", "playing", "paused", "over"],
+          "maxLength": 16
+        },
+        "score": {
+          "type": "integer",
+          "description": "Current session score."
+        },
+        "lines": {
+          "type": "integer",
+          "description": "Current session cleared lines."
+        },
+        "level": {
+          "type": "integer",
+          "description": "Current session level."
+        },
+        "next": {
+          "type": "integer",
+          "description": "Index of the next queued tetromino (0-6)."
+        },
+        "bag": {
+          "type": "array",
+          "description": "Remaining piece indices in the current 7-bag (0-7 integers)."
+        },
+        "fieldCells": {
+          "type": "array",
+          "description": "Flattened 20x10 board cells (length 200)."
+        },
+        "pieceCells": {
+          "type": "array",
+          "description": "Flattened active piece matrix cells (1-16 integers)."
+        },
+        "pieceWidth": {
+          "type": "integer",
+          "description": "Width of the active piece matrix (1-4)."
+        },
+        "pieceHeight": {
+          "type": "integer",
+          "description": "Height of the active piece matrix (1-4)."
+        },
+        "pieceColor": {
+          "type": "integer",
+          "description": "Color index of the active piece (1-7)."
+        },
+        "pieceX": {
+          "type": "integer",
+          "description": "Horizontal column offset of the active piece."
+        },
+        "pieceY": {
+          "type": "integer",
+          "description": "Vertical row offset of the active piece."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of initial save creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of latest auto-save."
+        }
+      },
+      "required": [
+        "ownerId",
+        "bestScore",
+        "gamesPlayed",
+        "totalLinesCleared",
+        "hasActiveSession",
+        "phase",
+        "score",
+        "lines",
+        "level",
+        "next",
+        "bag",
+        "fieldCells",
+        "pieceCells",
+        "pieceWidth",
+        "pieceHeight",
+        "pieceColor",
+        "pieceX",
+        "pieceY",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Player access profile storing username and metadata."
+    },
+    "/users/{userId}/ecoBlower/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/EcoBlowerSave"
+      },
+      "description": "Eco Blower 2030 cloud save document (document ID 'current')."
+    },
+    "/users/{userId}/bloques/{saveId}": {
+      "schema": {
+        "$ref": "#/entities/BloquesSave"
+      },
+      "description": "Bloques 2030 cloud save and best score document (document ID 'current')."
+    }
+  }
+}

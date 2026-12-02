@@ -1,0 +1,6 @@
+{
+  "name": "Arcade 2030",
+  "description": "Arcade 2030 con acceso de usuario y guardado automático en la nube para Eco Blower 2030 y Bloques 2030.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
